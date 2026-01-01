@@ -14,15 +14,17 @@ const MODEL_OPTIONS = [
   { id: 'gemini-flash-latest', name: 'Gemini 2.5 Flash' },
 ];
 
+const DEFAULT_PROFILE: UserProfile = {
+  age: '30',
+  income: '500',
+  experience: ExperienceLevel.BEGINNER,
+  style: InvestmentStyle.BALANCED,
+  purpose: InvestmentPurpose.GROWTH
+};
+
 const App: React.FC = () => {
   const [user, setUser] = useState<GoogleUser | null>(null);
-  const [profile, setProfile] = useState<UserProfile>({
-    age: '30',
-    income: '500',
-    experience: ExperienceLevel.BEGINNER,
-    style: InvestmentStyle.BALANCED,
-    purpose: InvestmentPurpose.GROWTH
-  });
+  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
 
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
@@ -31,7 +33,7 @@ const App: React.FC = () => {
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
 
-  // Load data from localStorage on login
+  // Load data from localStorage on login, or reset if logout
   React.useEffect(() => {
     if (user?.email) {
       const savedData = localStorage.getItem(`portfolio_data_${user.email}`);
@@ -45,7 +47,19 @@ const App: React.FC = () => {
         } catch (e) {
           console.error("Failed to parse saved data", e);
         }
+      } else {
+        // New user or no data saved yet: ensure defaults
+        setProfile(DEFAULT_PROFILE);
+        setPortfolio([]);
+        setAnalysisResult(null);
+        setSelectedModel(MODEL_OPTIONS[0].id);
       }
+    } else {
+      // Logout: Reset to defaults
+      setProfile(DEFAULT_PROFILE);
+      setPortfolio([]);
+      setAnalysisResult(null);
+      setSelectedModel(MODEL_OPTIONS[0].id);
     }
   }, [user]);
 
@@ -178,8 +192,8 @@ const App: React.FC = () => {
                 onClick={handleStartAnalysis}
                 disabled={isLoading || portfolio.length === 0}
                 className={`w-full py-4 rounded-xl font-bold text-white transition-all shadow-md flex flex-col items-center justify-center ${isLoading || portfolio.length === 0
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-indigo-600 hover:bg-indigo-700 active:transform active:scale-95'
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-indigo-600 hover:bg-indigo-700 active:transform active:scale-95'
                   }`}
               >
                 <span className="text-lg">AI分析を開始する</span>
