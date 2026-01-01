@@ -1,0 +1,5 @@
+{
+  "name": "AI銘柄分析",
+  "description": "A professional-grade investment analyst tool that analyzes Japanese and US stock portfolios, including margin trading, using Gemini AI to provide structured risk assessment and reconstruction plans based on user profiles.",
+  "requestFramePermissions": []
+}
